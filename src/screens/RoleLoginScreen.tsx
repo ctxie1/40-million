@@ -4,8 +4,9 @@ import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
 
 export const RoleLoginScreen: React.FC = () => {
-  const { loginAs } = useApp();
+  const { state, loginAs } = useApp();
   const [role, setRole] = useState<UserRole>('student');
+  const [nickname, setNickname] = useState(state.studentName || '');
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -15,7 +16,7 @@ export const RoleLoginScreen: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginAs(role);
+    loginAs(role, isStudent ? nickname : undefined);
   };
 
   return (
@@ -102,6 +103,30 @@ export const RoleLoginScreen: React.FC = () => {
       <main>
         <article className="p-gutter-xl rounded-xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-gutter-lg">
           <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
+            {/* Student Nickname Input */}
+            {isStudent && (
+              <div className="flex flex-col gap-gutter-xs">
+                <label
+                  htmlFor="nickname-input"
+                  className="font-title text-[16px] leading-[24px] font-semibold text-light-on-surface"
+                >
+                  你的暱稱（選填）
+                </label>
+                <input
+                  id="nickname-input"
+                  type="text"
+                  maxLength={20}
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="例如：晴天、阿凱、小雨（進入後也可修改）"
+                  className="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant/70 font-body text-[14px] leading-[22px] focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary"
+                />
+                <span className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface-variant">
+                  僅用於你個人首頁的招呼顯示，不會透露給其他同學。
+                </span>
+              </div>
+            )}
+
             {/* Account Input */}
             <div className="flex flex-col gap-gutter-xs">
               <label
@@ -187,7 +212,7 @@ export const RoleLoginScreen: React.FC = () => {
           <div className="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/40">
             <button
               type="button"
-              onClick={() => loginAs(role)}
+              onClick={() => loginAs(role, isStudent ? nickname : undefined)}
               className="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-warm-cream cursor-pointer"
             >
               <Icon name="verified_user" className="text-[18px] text-light-primary" />

@@ -39,7 +39,29 @@ export type CheckinScene = 'grouping' | 'messaging' | 'task' | 'other';
 
 export type ChatChannel = 'teacher' | 'group';
 
-export type AvatarIconId = 'spa' | 'local_cafe' | 'wb_twilight' | 'pets';
+export type AvatarIconId =
+  | 'spa'
+  | 'local_cafe'
+  | 'wb_twilight'
+  | 'pets'
+  | 'eco'
+  | 'park'
+  | 'bakery_dining'
+  | 'cookie'
+  | 'cloud'
+  | 'bedtime'
+  | 'auto_awesome'
+  | 'palette'
+  | 'menu_book'
+  | 'music_note'
+  | 'headphones'
+  | 'favorite';
+
+export interface CustomAvatarItem {
+  id: string;
+  label: string;
+  dataUrl: string;
+}
 
 export type MilestoneType = '作業' | '期中' | '期末';
 
@@ -173,6 +195,8 @@ export interface AppState {
   studentName: string;
   alias: string;
   avatarIcon: AvatarIconId;
+  avatarImage: string | null;
+  customAvatars: CustomAvatarItem[];
   hasOnboarded: boolean;
   checkIns: CheckinEntry[];
   selPreference: SelPreference;

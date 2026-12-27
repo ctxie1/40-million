@@ -1,11 +1,23 @@
-import React from 'react';
-import { Icon, MobileFrame, StudentBottomNav } from '../components/AppShell';
+import React, { useState } from 'react';
+import { Icon, MobileFrame, StudentAvatar, StudentBottomNav } from '../components/AppShell';
 import { useApp } from '../context/AppContext';
 import { SCENE_META } from '../data/seedData';
 import { CheckinScene } from '../types';
 
 export const StudentHomeScreen: React.FC = () => {
-  const { state, navigate } = useApp();
+  const { state, navigate, updateStudentName } = useApp();
+  const [editingName, setEditingName] = useState(false);
+  const [draftName, setDraftName] = useState(state.studentName || '');
+
+  const openNicknameEditor = () => {
+    setDraftName(state.studentName || '');
+    setEditingName(true);
+  };
+
+  const commitNickname = () => {
+    updateStudentName(draftName);
+    setEditingName(false);
+  };
 
   const avgScore =
     state.checkIns.length > 0
@@ -60,34 +72,88 @@ export const StudentHomeScreen: React.FC = () => {
     <MobileFrame className="pb-24">
       <div>
         {/* Top App Header */}
-        <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
+        <header className="px-page-margin pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-sm">
+          <div className="flex items-center justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs min-w-0">
+              <button
+                type="button"
+                onClick={() => navigate('role-login')}
+                className="flex items-center gap-gutter-sm text-left hover:opacity-80 cursor-pointer"
+              >
+                <StudentAvatar
+                  icon={state.avatarIcon || 'spa'}
+                  image={state.avatarImage}
+                  sizeClass="w-8 h-8"
+                  iconClass="text-[18px]"
+                  alt="我的頭像"
+                />
+                <span className="font-label text-[13px] leading-[18px] font-medium text-light-on-surface-variant whitespace-nowrap">
+                  輕合 CoCalm · 切換身分
+                </span>
+              </button>
+              <div className="flex items-center gap-gutter-xs min-w-0">
+                <h1 className="font-headline text-[24px] leading-[32px] font-bold tracking-[-0.2px] text-light-on-surface truncate">
+                  早安，{state.studentName || '同學'}
+                </h1>
+                <button
+                  type="button"
+                  onClick={openNicknameEditor}
+                  aria-label="修改暱稱"
+                  title="修改暱稱"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant/60 hover:bg-warm-cream transition-colors cursor-pointer shrink-0"
+                >
+                  <Icon name="edit" className="text-[16px]" />
+                </button>
+              </div>
+            </div>
             <button
               type="button"
-              onClick={() => navigate('role-login')}
-              className="flex items-center gap-gutter-sm text-left hover:opacity-80 cursor-pointer"
+              onClick={() => navigate('alias-setup')}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant border border-light-outline-variant/60 hover:bg-warm-cream transition-colors cursor-pointer shrink-0"
             >
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-warm-cream text-light-primary shrink-0">
-                <Icon name={state.avatarIcon || 'spa'} className="text-[18px]" />
-              </span>
-              <span className="font-label text-[13px] leading-[18px] font-medium text-light-on-surface-variant whitespace-nowrap">
-                輕合 CoCalm · 學生端
+              <Icon name="face" className="text-[14px] text-calm-green" />
+              <span className="font-label text-[11px] leading-[16px] font-medium whitespace-nowrap">
+                頭像 / 代號
               </span>
             </button>
-            <h1 className="font-headline text-[24px] leading-[32px] font-bold tracking-[-0.2px] text-light-on-surface text-balance">
-              早安，{state.studentName}
-            </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('alias-setup')}
-            className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant border border-light-outline-variant/60 hover:bg-warm-cream transition-colors cursor-pointer shrink-0"
-          >
-            <Icon name="lock" className="text-[14px] text-calm-green" />
-            <span className="font-label text-[11px] leading-[16px] font-medium whitespace-nowrap">
-              僅自己可見
-            </span>
-          </button>
+
+          {editingName && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                commitNickname();
+              }}
+              className="p-gutter-sm rounded-xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center gap-gutter-xs"
+            >
+              <input
+                type="text"
+                autoFocus
+                maxLength={20}
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setEditingName(false);
+                }}
+                placeholder="輸入你的暱稱（例如：晴天、阿凱）"
+                aria-label="輸入新暱稱"
+                className="flex-1 min-w-0 min-h-10 px-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-[14px] focus:outline-none focus:border-light-primary"
+              />
+              <button
+                type="submit"
+                className="min-h-10 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-[12px] font-semibold hover:bg-light-primary-container cursor-pointer shrink-0"
+              >
+                儲存
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingName(false)}
+                className="min-h-10 px-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-[12px] font-medium hover:bg-warm-cream cursor-pointer shrink-0"
+              >
+                取消
+              </button>
+            </form>
+          )}
         </header>
 
         {/* Main Content */}

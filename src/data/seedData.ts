@@ -1,4 +1,23 @@
-import { AppState, MidtermIssueOption } from '../types';
+import { AppState, AvatarIconId, MidtermIssueOption } from '../types';
+
+export const AVATAR_OPTIONS: { id: AvatarIconId; label: string }[] = [
+  { id: 'spa', label: '暖葉' },
+  { id: 'local_cafe', label: '奶茶' },
+  { id: 'wb_twilight', label: '晨光' },
+  { id: 'pets', label: '小羊' },
+  { id: 'eco', label: '綠芽' },
+  { id: 'park', label: '森林' },
+  { id: 'bakery_dining', label: '吐司' },
+  { id: 'cookie', label: '餅乾' },
+  { id: 'cloud', label: '雲朵' },
+  { id: 'bedtime', label: '月光' },
+  { id: 'auto_awesome', label: '星辰' },
+  { id: 'palette', label: '畫盤' },
+  { id: 'menu_book', label: '書本' },
+  { id: 'music_note', label: '音符' },
+  { id: 'headphones', label: '耳機' },
+  { id: 'favorite', label: '暖心' },
+];
 
 export const SCENE_META: Record<
   'grouping' | 'messaging' | 'task' | 'other',
@@ -78,9 +97,11 @@ export const REVIEW_HIGHLIGHT_OPTIONS = [
 
 export const INITIAL_STATE: AppState = {
   role: 'student',
-  studentName: '小安',
+  studentName: '',
   alias: '霧茶貓頭鷹',
   avatarIcon: 'spa',
+  avatarImage: null,
+  customAvatars: [],
   hasOnboarded: false,
   checkIns: [
     {

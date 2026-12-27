@@ -15,6 +15,39 @@ export const Icon: React.FC<{
   </span>
 );
 
+export const StudentAvatar: React.FC<{
+  icon: string;
+  image?: string | null;
+  sizeClass?: string;
+  iconClass?: string;
+  className?: string;
+  alt?: string;
+}> = ({
+  icon,
+  image,
+  sizeClass = 'w-8 h-8',
+  iconClass = 'text-[18px]',
+  className = '',
+  alt = '學生頭像',
+}) => {
+  if (image) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center ${sizeClass} rounded-full overflow-hidden border border-light-outline-variant/60 bg-warm-cream shrink-0 ${className}`}
+      >
+        <img src={image} alt={alt} className="w-full h-full object-cover" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`inline-flex items-center justify-center ${sizeClass} rounded-full bg-warm-cream text-light-primary shrink-0 ${className}`}
+    >
+      <Icon name={icon || 'spa'} className={iconClass} />
+    </span>
+  );
+};
+
 export const MobileFrame: React.FC<{
   children: React.ReactNode;
   className?: string;

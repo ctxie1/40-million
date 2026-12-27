@@ -6,6 +6,7 @@ import {
   CheckinScene,
   CourseMilestone,
   CourseSettings,
+  CustomAvatarItem,
   GroupReviewSubmission,
   ReceivedPayload,
   ScreenId,
@@ -30,8 +31,17 @@ interface AppContextValue {
   receivedPayload: ReceivedPayload | null;
   navigate: (screen: ScreenId, options?: NavigateOptions) => void;
   showReceived: (payload: ReceivedPayload) => void;
-  loginAs: (role: UserRole) => void;
-  saveAlias: (alias: string, avatarIcon: AvatarIconId) => void;
+  loginAs: (role: UserRole, studentName?: string) => void;
+  updateStudentName: (studentName: string) => void;
+  saveAlias: (
+    alias: string,
+    avatarIcon: AvatarIconId,
+    options?: {
+      studentName?: string;
+      avatarImage?: string | null;
+      customAvatars?: CustomAvatarItem[];
+    }
+  ) => void;
   addCheckin: (entry: {
     scene: CheckinScene;
     score: number;
@@ -70,6 +80,8 @@ function loadPersistedState(): AppState {
     return {
       ...INITIAL_STATE,
       ...parsed,
+      avatarImage: parsed.avatarImage ?? null,
+      customAvatars: Array.isArray(parsed.customAvatars) ? parsed.customAvatars : [],
       courseSettings: {
         ...INITIAL_STATE.courseSettings,
         ...(parsed.courseSettings || {}),
@@ -137,25 +149,60 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const loginAs = useCallback((role: UserRole) => {
-    setState((prev) => ({ ...prev, role }));
-    if (role === 'student') {
-      setCurrentScreen(state.hasOnboarded ? 'student-home' : 'alias-setup');
-    } else {
-      setCurrentScreen('teacher-dashboard');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [state.hasOnboarded]);
+  const loginAs = useCallback(
+    (role: UserRole, studentName?: string) => {
+      const cleanName = studentName?.trim();
+      setState((prev) => ({
+        ...prev,
+        role,
+        ...(role === 'student' && cleanName ? { studentName: cleanName } : {}),
+      }));
+      if (role === 'student') {
+        setCurrentScreen(state.hasOnboarded ? 'student-home' : 'alias-setup');
+      } else {
+        setCurrentScreen('teacher-dashboard');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [state.hasOnboarded]
+  );
 
-  const saveAlias = useCallback((alias: string, avatarIcon: AvatarIconId) => {
-    const cleanAlias = alias.trim() || '奶油小羊 #04';
+  const updateStudentName = useCallback((studentName: string) => {
     setState((prev) => ({
       ...prev,
-      alias: cleanAlias,
-      avatarIcon,
-      hasOnboarded: true,
+      studentName: studentName.trim(),
     }));
   }, []);
+
+  const saveAlias = useCallback(
+    (
+      alias: string,
+      avatarIcon: AvatarIconId,
+      options?: {
+        studentName?: string;
+        avatarImage?: string | null;
+        customAvatars?: CustomAvatarItem[];
+      }
+    ) => {
+      const cleanAlias = alias.trim() || '奶油小羊 #04';
+      setState((prev) => ({
+        ...prev,
+        alias: cleanAlias,
+        avatarIcon,
+        ...(options?.studentName !== undefined
+          ? { studentName: options.studentName.trim() }
+          : {}),
+        ...(options?.avatarImage !== undefined
+          ? { avatarImage: options.avatarImage }
+          : {}),
+        ...(options?.customAvatars !== undefined
+          ? { customAvatars: options.customAvatars }
+          : {}),
+        hasOnboarded: true,
+      }));
+    },
+    []
+  );
 
   const addCheckin = useCallback(
     (entry: { scene: CheckinScene; score: number; feelings: string[]; note: string }) => {
@@ -504,6 +551,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         navigate,
         showReceived,
         loginAs,
+        updateStudentName,
         saveAlias,
         addCheckin,
         submitSelPreference,
