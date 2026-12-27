@@ -11,7 +11,7 @@ const TIME_OPTIONS = [
 const ROLE_OPTIONS = ['資料蒐集', '排版設計', '口頭報告', '進度統整'];
 
 export const SelMatchingScreen: React.FC = () => {
-  const { state, submitSelPreference, showReceived } = useApp();
+  const { state, assignedGroup, assignedGroupPeers, submitSelPreference, showReceived, navigate } = useApp();
   const enabledThemes = state.courseSettings.themes.filter((t) => t.enabled);
   const [selectedTopic, setSelectedTopic] = useState(
     state.selPreference.topic || enabledThemes[0]?.title || '數位媒體與社群焦慮'
@@ -22,7 +22,9 @@ export const SelMatchingScreen: React.FC = () => {
   const [selectedRoles, setSelectedRoles] = useState<string[]>(
     state.selPreference.roles.length > 0 ? state.selPreference.roles : ['資料蒐集']
   );
-  const [showSuccess, setShowSuccess] = useState(state.selPreference.submitted);
+  const [showSuccess, setShowSuccess] = useState(
+    Boolean(state.selPreference.submitted && assignedGroup)
+  );
 
   const toggleRole = (role: string) => {
     setSelectedRoles((prev) =>
@@ -32,29 +34,37 @@ export const SelMatchingScreen: React.FC = () => {
 
   const handleSubmit = () => {
     const rolesToSave = selectedRoles.length > 0 ? selectedRoles : ['資料蒐集'];
-    submitSelPreference({
+    const result = submitSelPreference({
       topic: selectedTopic,
       timeCommitment: selectedTime,
       roles: rolesToSave,
     });
     setShowSuccess(true);
     showReceived({
-      sourceLabel: '匿名志願媒合',
-      message: '志願已進入安全配對池，系統將於 12/04 22:00 自動完成背景媒合，不公開任何志願序。',
+      sourceLabel: result.isReassigned ? '組別已重新安排' : '分組媒合完成',
+      message: `已收到你的媒合調查並完成分組！你被安排在「${result.groupLabel}」（${result.groupTopic}），現在可以直接與同組成員進行匿名對話。`,
       summaryLines: [
-        `偏好主題：${selectedTopic}`,
+        `分配組別：${result.groupLabel}`,
+        `專題主題：${result.groupTopic}`,
+        `你的匿名代號：${state.alias}`,
         `每週投入時間：${selectedTime}`,
         `意願分工角色：${rolesToSave.join('、')}`,
       ],
+      highlightNote:
+        result.peerAliases.length > 0
+          ? `同組組員（匿名）：${result.peerAliases.join('、')}`
+          : '同組組員陸續加入中，你已可先在組內打招呼。',
       primaryAction: {
+        label: `前往${result.groupLabel}匿名對話`,
+        target: 'anonymous-chat',
+        channel: 'group',
+        backTo: 'sel-matching',
+        icon: 'forum',
+      },
+      secondaryAction: {
         label: '返回安心首頁',
         target: 'student-home',
         icon: 'home',
-      },
-      secondaryAction: {
-        label: '返回調整志願',
-        target: 'sel-matching',
-        icon: 'edit',
       },
     });
   };
@@ -87,20 +97,40 @@ export const SelMatchingScreen: React.FC = () => {
 
         {/* Main Content */}
         <main className="px-page-margin flex flex-col gap-section pb-4">
-          {showSuccess && (
+          {showSuccess && assignedGroup && (
             <div
-              className="p-gutter-lg rounded-xl bg-warm-cream border border-calm-green/40 flex items-start gap-gutter-md"
+              className="p-gutter-lg rounded-xl bg-warm-cream border border-calm-green/40 flex flex-col gap-gutter-md"
               role="status"
             >
-              <Icon name="verified" className="text-calm-green text-[24px] shrink-0" />
-              <div className="flex flex-col gap-gutter-xs">
-                <p className="font-title text-[16px] leading-[24px] font-semibold text-light-on-surface">
-                  志願已進入安全配對池
-                </p>
-                <p className="font-body text-[14px] leading-[22px] text-light-on-surface-variant text-pretty">
-                  系統將於 12/04 22:00 自動完成背景媒合，配對結果僅顯示組員角色互補，不公開任何志願序。
-                </p>
+              <div className="flex items-start gap-gutter-md">
+                <Icon name="verified" className="text-calm-green text-[24px] shrink-0" />
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-[11px] leading-[16px] font-medium text-calm-green">
+                    分組安排已完成
+                  </span>
+                  <p className="font-title text-[18px] leading-[26px] font-semibold text-light-on-surface">
+                    你在「{assignedGroup.label}」· {assignedGroup.topic}
+                  </p>
+                  <p className="font-body text-[14px] leading-[22px] text-light-on-surface-variant text-pretty">
+                    已依你的偏好主題完成配對；同組成員全程以匿名代號溝通，不會公開真實身分。
+                    {assignedGroupPeers.length > 0 &&
+                      ` 目前已有 ${assignedGroupPeers.length} 位其他已登入帳號與你同組！`}
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate('anonymous-chat', {
+                    channel: 'group',
+                    backTo: 'sel-matching',
+                  })
+                }
+                className="w-full inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-calm-green text-on-calm-green font-label text-[13px] leading-[18px] font-semibold hover:opacity-95 cursor-pointer"
+              >
+                <Icon name="forum" className="text-[18px]" />
+                <span>進入{assignedGroup.label}匿名對話</span>
+              </button>
             </div>
           )}
 

@@ -5,7 +5,7 @@ import { SCENE_META } from '../data/seedData';
 import { CheckinScene } from '../types';
 
 export const StudentHomeScreen: React.FC = () => {
-  const { state, navigate, updateStudentName } = useApp();
+  const { state, assignedGroup, assignedGroupPeers, navigate, updateStudentName } = useApp();
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(state.studentName || '');
 
@@ -335,42 +335,85 @@ export const StudentHomeScreen: React.FC = () => {
               <div className="flex items-start justify-between gap-gutter-sm">
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-label text-[11px] leading-[16px] font-medium text-calm-green">
-                    匿名代號：{state.alias} · 第 1 組
+                    {assignedGroup
+                      ? `匿名代號：${state.alias} · ${assignedGroup.label}`
+                      : `匿名代號：${state.alias} · 尚未完成分組媒合`}
                   </span>
                   <h3 className="font-title text-[16px] leading-[24px] font-semibold text-light-on-surface">
-                    師長協調與組內匿名對話
+                    {assignedGroup
+                      ? `${assignedGroup.label} · ${assignedGroup.topic}`
+                      : '完成匿名志願媒合以分配組別'}
                   </h3>
                 </div>
-                <span className="px-gutter-md py-gutter-xs rounded-full bg-nude-pink/40 text-light-primary font-label text-[11px] leading-[16px] font-medium shrink-0 whitespace-nowrap">
-                  協調進行中
+                <span
+                  className={`px-gutter-md py-gutter-xs rounded-full font-label text-[11px] leading-[16px] font-medium shrink-0 whitespace-nowrap ${
+                    assignedGroup
+                      ? 'bg-warm-cream text-calm-green border border-calm-green/30'
+                      : 'bg-nude-pink/40 text-light-primary'
+                  }`}
+                >
+                  {assignedGroup ? assignedGroup.label : '待媒合'}
                 </span>
               </div>
               <p className="font-body text-[14px] leading-[22px] text-light-on-surface-variant text-pretty">
-                授課師長已針對期中分工失衡給予溫和協助，點此可直接進入與師長或同組成員的匿名對話。
+                {assignedGroup
+                  ? `你已分配至${assignedGroup.label}${
+                      assignedGroupPeers.length > 0
+                        ? `（目前有 ${assignedGroupPeers.length} 位其他帳號與你同組）`
+                        : ''
+                    }，可隨時進入組內匿名對話或與師長一對一協調。`
+                  : '填寫匿名志願調查後，系統會立即為你安排組別並開啟同組專屬匿名對話頻道。'}
               </p>
               <footer className="flex flex-wrap items-center justify-end gap-gutter-sm">
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate('midterm-survey', { backTo: 'student-home' })
-                  }
-                  className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-warm-cream text-light-on-surface border border-light-outline-variant font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-soft-beige cursor-pointer"
-                >
-                  期中滿意度
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate('anonymous-chat', {
-                      channel: 'teacher',
-                      backTo: 'student-home',
-                    })
-                  }
-                  className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer"
-                >
-                  <Icon name="forum" className="text-[18px]" />
-                  <span>前往訊息交流</span>
-                </button>
+                {assignedGroup ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate('midterm-survey', { backTo: 'student-home' })
+                      }
+                      className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-warm-cream text-light-on-surface border border-light-outline-variant font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-soft-beige cursor-pointer"
+                    >
+                      期中滿意度
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate('anonymous-chat', {
+                          channel: 'group',
+                          backTo: 'student-home',
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer"
+                    >
+                      <Icon name="forum" className="text-[18px]" />
+                      <span>{assignedGroup.label}匿名對話</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate('anonymous-chat', {
+                          channel: 'teacher',
+                          backTo: 'student-home',
+                        })
+                      }
+                      className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-warm-cream text-light-on-surface border border-light-outline-variant font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-soft-beige cursor-pointer"
+                    >
+                      聯絡師長
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('sel-matching')}
+                      className="inline-flex items-center justify-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer"
+                    >
+                      <Icon name="diversity_3" className="text-[18px]" />
+                      <span>填寫媒合調查</span>
+                    </button>
+                  </>
+                )}
               </footer>
             </article>
           </section>

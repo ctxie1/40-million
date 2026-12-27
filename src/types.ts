@@ -126,9 +126,25 @@ export interface ChatMessage {
   id: string;
   senderRole: 'teacher' | 'student' | 'peer';
   senderLabel: string;
+  senderAccountId?: string;
+  senderAlias?: string;
+  senderAvatarIcon?: string;
+  senderAvatarImage?: string | null;
   text: string;
   timeLabel: string;
   tone?: 'primary' | 'calm';
+}
+
+export interface StudentAccountProfile {
+  accountId: string;
+  studentName: string;
+  alias: string;
+  avatarIcon: AvatarIconId;
+  avatarImage: string | null;
+  customAvatars: CustomAvatarItem[];
+  hasOnboarded: boolean;
+  assignedGroupId: string | null;
+  selPreference: SelPreference;
 }
 
 export interface HelpRequest {
@@ -192,6 +208,9 @@ export interface GroupReviewSubmission {
 
 export interface AppState {
   role: UserRole;
+  activeAccountId: string;
+  accounts: Record<string, StudentAccountProfile>;
+  assignedGroupId: string | null;
   studentName: string;
   alias: string;
   avatarIcon: AvatarIconId;
@@ -209,6 +228,7 @@ export interface AppState {
   courseSettings: CourseSettings;
   teacherMessages: ChatMessage[];
   groupMessages: ChatMessage[];
+  groupMessagesByGroup: Record<string, ChatMessage[]>;
   teacherUnreadForStudent: number;
   helpRequests: HelpRequest[];
   majorityAlerts: MajorityAlert[];

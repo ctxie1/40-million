@@ -97,6 +97,9 @@ export const REVIEW_HIGHLIGHT_OPTIONS = [
 
 export const INITIAL_STATE: AppState = {
   role: 'student',
+  activeAccountId: '',
+  accounts: {},
+  assignedGroupId: null,
   studentName: '',
   alias: '霧茶貓頭鷹',
   avatarIcon: 'spa',
@@ -369,26 +372,43 @@ export const INITIAL_STATE: AppState = {
       id: 'gm-1',
       senderRole: 'peer',
       senderLabel: '組員 · 暖陽刺蝟',
+      senderAlias: '暖陽刺蝟',
       text: '剛看到系統提醒任務板有拆成小單位了！大家這週期中考週會不會很忙？',
       timeLabel: '15:02',
       tone: 'primary',
     },
     {
       id: 'gm-2',
-      senderRole: 'student',
-      senderLabel: '你 · 霧茶貓頭鷹',
-      text: '我這週五前比較滿，週六可以接手簡報奶油風排版的部分！',
-      timeLabel: '15:05',
-    },
-    {
-      id: 'gm-3',
       senderRole: 'peer',
       senderLabel: '組員 · 靜謐水獺',
-      text: '太好了，那我週六前先把問卷數據圖表補齊，講稿我們下週一再一起順過就好～',
+      senderAlias: '靜謐水獺',
+      text: '我週六可以先把問卷數據圖表補齊，講稿我們下週一再一起順過就好～',
       timeLabel: '15:08',
       tone: 'calm',
     },
   ],
+  groupMessagesByGroup: {
+    'grp-1': [
+      {
+        id: 'gm-1',
+        senderRole: 'peer',
+        senderLabel: '組員 · 暖陽刺蝟',
+        senderAlias: '暖陽刺蝟',
+        text: '剛看到系統提醒任務板有拆成小單位了！大家這週期中考週會不會很忙？',
+        timeLabel: '15:02',
+        tone: 'primary',
+      },
+      {
+        id: 'gm-2',
+        senderRole: 'peer',
+        senderLabel: '組員 · 靜謐水獺',
+        senderAlias: '靜謐水獺',
+        text: '我週六可以先把問卷數據圖表補齊，講稿我們下週一再一起順過就好～',
+        timeLabel: '15:08',
+        tone: 'calm',
+      },
+    ],
+  },
   teacherUnreadForStudent: 1,
   helpRequests: [
     {

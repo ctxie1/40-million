@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Icon, MobileFrame } from '../components/AppShell';
+import { Icon, MobileFrame, StudentAvatar } from '../components/AppShell';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
 
 export const RoleLoginScreen: React.FC = () => {
-  const { state, loginAs } = useApp();
+  const { state, loginAs, savedStudentAccounts, switchStudentAccount } = useApp();
   const [role, setRole] = useState<UserRole>('student');
-  const [nickname, setNickname] = useState(state.studentName || '');
+  const [nickname, setNickname] = useState('');
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -16,7 +16,7 @@ export const RoleLoginScreen: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    loginAs(role, isStudent ? nickname : undefined);
+    loginAs(role, isStudent ? nickname : undefined, isStudent ? account : undefined);
   };
 
   return (
@@ -212,7 +212,9 @@ export const RoleLoginScreen: React.FC = () => {
           <div className="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/40">
             <button
               type="button"
-              onClick={() => loginAs(role, isStudent ? nickname : undefined)}
+              onClick={() =>
+                loginAs(role, isStudent ? nickname : undefined, isStudent ? account : undefined)
+              }
               className="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-[13px] leading-[18px] font-medium transition-colors duration-state-change hover:bg-warm-cream cursor-pointer"
             >
               <Icon name="verified_user" className="text-[18px] text-light-primary" />
@@ -221,6 +223,60 @@ export const RoleLoginScreen: React.FC = () => {
               </span>
             </button>
           </div>
+
+          {/* Quick switch between locally stored student accounts */}
+          {isStudent && savedStudentAccounts.length > 0 && (
+            <div className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-outline-variant/40">
+              <span className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface-variant">
+                本機已登入過的學生帳號（點擊快速切換，也可另開分頁同時對話）
+              </span>
+              <div className="flex flex-col gap-gutter-xs">
+                {savedStudentAccounts.map((acc) => {
+                  const grp = acc.assignedGroupId
+                    ? state.groups.find((g) => g.id === acc.assignedGroupId)
+                    : null;
+                  return (
+                    <button
+                      key={acc.accountId}
+                      type="button"
+                      onClick={() => switchStudentAccount(acc.accountId)}
+                      className="w-full p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/70 flex items-center justify-between gap-gutter-sm text-left hover:bg-warm-cream transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-gutter-sm min-w-0">
+                        <StudentAvatar
+                          icon={acc.avatarIcon}
+                          image={acc.avatarImage}
+                          sizeClass="w-8 h-8"
+                          iconClass="text-[16px]"
+                          alt={acc.alias}
+                        />
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-label text-[13px] leading-[18px] font-semibold text-light-on-surface truncate">
+                            {acc.studentName || acc.alias}
+                            <span className="font-normal text-light-on-surface-variant">
+                              {' '}· {acc.alias}
+                            </span>
+                          </span>
+                          <span className="font-label text-[11px] leading-[16px] text-light-on-surface-variant truncate">
+                            {acc.accountId}
+                          </span>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-gutter-sm py-0.5 rounded-full font-label text-[11px] leading-[16px] font-medium shrink-0 whitespace-nowrap ${
+                          grp
+                            ? 'bg-warm-cream text-calm-green border border-calm-green/30'
+                            : 'bg-light-surface-container-high text-light-on-surface-variant'
+                        }`}
+                      >
+                        {grp ? grp.label : '未分組'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </article>
       </main>
     </MobileFrame>
