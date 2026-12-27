@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+on:
+  # 推送到 main 分支時自動觸發部署
+  push:
+    branches:
+      - main
+  # 允許在 GitHub Actions 頁面手動觸發部署
+  workflow_dispatch:
+
+# 設定 GitHub Pages 部署所需的最小權限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 確保同一時間只有一個部署作業執行，避免競爭條件
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build for GitHub Pages
+        run: |
+          BASE_PATH="${{ steps.pages.outputs.base_path }}"
+          if [ -z "$BASE_PATH" ] || [ "$BASE_PATH" = "/" ]; then
+            VITE_BASE_PATH="/"
+          else
+            VITE_BASE_PATH="${BASE_PATH%/}/"
+          fi
+          echo "Building with VITE_BASE_PATH=$VITE_BASE_PATH"
+          VITE_BASE_PATH="$VITE_BASE_PATH" npm run build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
