@@ -4,6 +4,7 @@ import {
   AvatarIconId,
   ChatChannel,
   ChatMessage,
+  ChatMessageReply,
   CheckinScene,
   CourseMilestone,
   CourseSettings,
@@ -76,7 +77,12 @@ interface AppContextValue {
   toggleTaskClaim: (taskId: string) => void;
   toggleBusyDay: (monthKey: string, day: number) => void;
   scheduleCalendarTask: (monthKey: string, day: number, weekday: string, title: string) => void;
-  sendChatMessage: (channel: ChatChannel, text: string, asRole?: 'student' | 'teacher') => void;
+  sendChatMessage: (
+    channel: ChatChannel,
+    text: string,
+    asRole?: 'student' | 'teacher',
+    replyTo?: ChatMessageReply
+  ) => void;
   submitHelpRequest: (issues: string[], supportTitle: string, detail: string) => void;
   submitMidtermSurvey: (score: number, selectedIssues: string[], note: string) => void;
   submitGroupReview: (review: Omit<GroupReviewSubmission, 'submittedAt'>) => void;
@@ -806,13 +812,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const sendChatMessage = useCallback(
-    (channel: ChatChannel, text: string, asRole?: 'student' | 'teacher') => {
+    (
+      channel: ChatChannel,
+      text: string,
+      asRole?: 'student' | 'teacher',
+      replyTo?: ChatMessageReply
+    ) => {
       const clean = text.trim();
       if (!clean) return;
       const now = new Date();
       const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
         now.getMinutes()
       ).padStart(2, '0')}`;
+      const sanitizedReply: ChatMessageReply | undefined = replyTo
+        ? {
+            id: replyTo.id,
+            senderLabel: replyTo.senderLabel,
+            text:
+              replyTo.text.length > 80
+                ? replyTo.text.slice(0, 80) + '…'
+                : replyTo.text,
+          }
+        : undefined;
       commitState((prev) => {
         const effectiveRole = asRole || prev.role;
         if (channel === 'group' && effectiveRole === 'teacher') {
@@ -833,6 +854,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             text: clean,
             timeLabel,
             tone: effectiveRole === 'teacher' ? 'primary' : undefined,
+            ...(sanitizedReply ? { replyTo: sanitizedReply } : {}),
           };
           return {
             ...prev,
@@ -855,6 +877,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           senderAvatarImage: activeProfile?.avatarImage ?? prev.avatarImage,
           text: clean,
           timeLabel,
+          ...(sanitizedReply ? { replyTo: sanitizedReply } : {}),
         };
         const existingThread = prev.groupMessagesByGroup[targetGroupId] || [];
         const updatedThread = [...existingThread, msg];

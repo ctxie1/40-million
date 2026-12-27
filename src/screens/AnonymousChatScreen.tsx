@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon, MobileFrame, StudentAvatar } from '../components/AppShell';
 import { useApp } from '../context/AppContext';
-import { ChatChannel } from '../types';
+import { ChatChannel, ChatMessageReply } from '../types';
 
 export const AnonymousChatScreen: React.FC = () => {
   const {
@@ -15,7 +15,12 @@ export const AnonymousChatScreen: React.FC = () => {
   } = useApp();
   const [channel, setChannel] = useState<ChatChannel>(chatInitialChannel);
   const [input, setInput] = useState('');
+  const [replyTarget, setReplyTarget] = useState<ChatMessageReply | null>(null);
+  const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const highlightTimerRef = useRef<number | null>(null);
 
   const isTeacherUser = state.role === 'teacher';
   const effectiveChannel: ChatChannel = isTeacherUser ? 'teacher' : channel;
@@ -27,11 +32,48 @@ export const AnonymousChatScreen: React.FC = () => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, effectiveChannel]);
 
+  useEffect(() => {
+    setReplyTarget(null);
+  }, [effectiveChannel]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSelectReply = (target: ChatMessageReply) => {
+    if (groupLocked) return;
+    setReplyTarget(target);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const handleJumpToMessage = (messageId: string) => {
+    const el = messageRefs.current[messageId];
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHighlightedMsgId(messageId);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedMsgId(null);
+    }, 1600);
+  };
+
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || groupLocked) return;
-    sendChatMessage(effectiveChannel, input, isTeacherUser ? 'teacher' : 'student');
+    sendChatMessage(
+      effectiveChannel,
+      input,
+      isTeacherUser ? 'teacher' : 'student',
+      replyTarget ?? undefined
+    );
     setInput('');
+    setReplyTarget(null);
   };
 
   const handleBack = () => {
@@ -45,7 +87,7 @@ export const AnonymousChatScreen: React.FC = () => {
   };
 
   return (
-    <MobileFrame className="pb-24">
+    <MobileFrame className={replyTarget ? 'pb-40' : 'pb-24'}>
       <div className="flex flex-col flex-1">
         {/* Contextual Header */}
         <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
@@ -136,7 +178,7 @@ export const AnonymousChatScreen: React.FC = () => {
                 className="text-light-primary text-[20px] shrink-0"
               />
               <p className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface text-pretty">
-                系統通知：{assignedGroup?.label || '第 1 組'}期中調查出現分工協調需求，已為您開啟與授課師長的個人匿名協調。
+                系統通知：{assignedGroup?.label || '第 1 組'}期中調查出現分工協調需求，已為您開啟與授課師長的個人匿名協調。點選他人訊息即可引用回覆。
               </p>
             </article>
           ) : assignedGroup ? (
@@ -144,7 +186,7 @@ export const AnonymousChatScreen: React.FC = () => {
               <div className="flex items-start gap-gutter-sm">
                 <Icon name="diversity_3" className="text-calm-green text-[20px] shrink-0" />
                 <p className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface text-pretty">
-                  {assignedGroup.label}（{assignedGroup.topic}）專屬匿名交流區：僅同組成員可見，授課師長無法查看此頻道，發言全程隱藏帳號與真實姓名。
+                  {assignedGroup.label}（{assignedGroup.topic}）專屬匿名交流區：僅同組成員可見，授課師長無法查看此頻道。點選他人訊息即可引用回覆。
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-gutter-xs">
@@ -224,12 +266,34 @@ export const AnonymousChatScreen: React.FC = () => {
                       ? msg.senderLabel
                       : `組員 · ${aliasText}`;
 
+                  // 引用標籤僅保留匿名身分或師長頭銜，絕不暴露帳號與私密暱稱
+                  const replySenderLabel =
+                    msg.senderRole === 'teacher'
+                      ? msg.senderLabel
+                      : msg.senderRole === 'peer'
+                      ? msg.senderLabel
+                      : `組員 · ${aliasText}`;
+
+                  const isBeingReplied = replyTarget?.id === msg.id;
+                  const isHighlighted = highlightedMsgId === msg.id;
+
+                  const selectThisMessage = () => {
+                    handleSelectReply({
+                      id: msg.id,
+                      senderLabel: replySenderLabel,
+                      text: msg.text,
+                    });
+                  };
+
                   return (
                     <div
                       key={msg.id}
-                      className={`flex flex-col gap-gutter-xs max-w-[85%] ${
+                      ref={(el) => {
+                        messageRefs.current[msg.id] = el;
+                      }}
+                      className={`flex flex-col gap-gutter-xs max-w-[85%] rounded-2xl transition-colors duration-300 ${
                         isMine ? 'items-end self-end' : 'items-start self-start'
-                      }`}
+                      } ${isHighlighted ? 'bg-warm-cream/90 p-1.5 -m-1.5' : ''}`}
                     >
                       <div className="flex items-center gap-gutter-xs px-gutter-xs">
                         {!isMine && msg.senderRole !== 'teacher' && (
@@ -253,20 +317,83 @@ export const AnonymousChatScreen: React.FC = () => {
                           {displaySender}
                         </span>
                       </div>
-                      <div
-                        className={`p-gutter-lg rounded-xl ${
-                          isMine
-                            ? 'rounded-tr-sm bg-light-primary text-light-on-primary'
-                            : 'rounded-tl-sm bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface'
-                        }`}
-                      >
-                        <p className="font-body text-[14px] leading-[22px] text-pretty">
-                          {msg.text}
-                        </p>
+
+                      <div className="flex items-end gap-gutter-xs">
+                        <div
+                          className={`p-gutter-lg rounded-xl flex flex-col gap-gutter-xs transition-all ${
+                            isMine
+                              ? 'rounded-tr-sm bg-light-primary text-light-on-primary'
+                              : `rounded-tl-sm bg-light-surface-container-lowest border text-light-on-surface ${
+                                  isBeingReplied
+                                    ? 'border-light-primary ring-2 ring-light-primary/25'
+                                    : 'border-light-outline-variant/60 hover:bg-warm-cream/40'
+                                }`
+                          }`}
+                        >
+                          {msg.replyTo && (
+                            <button
+                              type="button"
+                              onClick={() => handleJumpToMessage(msg.replyTo!.id)}
+                              aria-label={`跳轉至被回覆的訊息：${msg.replyTo.senderLabel}`}
+                              className={`text-left px-gutter-sm py-1.5 rounded-lg border-l-2 flex flex-col gap-0.5 cursor-pointer transition-opacity hover:opacity-90 ${
+                                isMine
+                                  ? 'bg-white/15 border-white/70 text-light-on-primary'
+                                  : 'bg-warm-cream/70 border-light-primary text-light-on-surface'
+                              }`}
+                            >
+                              <span
+                                className={`font-label text-[11px] leading-[14px] font-semibold ${
+                                  isMine ? 'opacity-90' : 'text-light-primary'
+                                }`}
+                              >
+                                回覆 {msg.replyTo.senderLabel}
+                              </span>
+                              <span
+                                className={`font-body text-[12px] leading-[16px] line-clamp-2 ${
+                                  isMine ? 'opacity-85' : 'text-light-on-surface-variant'
+                                }`}
+                              >
+                                {msg.replyTo.text}
+                              </span>
+                            </button>
+                          )}
+                          {isMine ? (
+                            <p className="font-body text-[14px] leading-[22px] text-pretty">
+                              {msg.text}
+                            </p>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={selectThisMessage}
+                              aria-label={`點選回覆 ${replySenderLabel} 的訊息`}
+                              title="點選此訊息即可回覆"
+                              className="text-left font-body text-[14px] leading-[22px] text-pretty text-light-on-surface cursor-pointer focus:outline-none focus-visible:underline"
+                            >
+                              {msg.text}
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <span className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface-variant px-gutter-xs">
-                        {msg.timeLabel}
-                      </span>
+
+                      <div className="flex items-center gap-gutter-sm px-gutter-xs">
+                        <span className="font-label text-[11px] leading-[16px] font-medium text-light-on-surface-variant">
+                          {msg.timeLabel}
+                        </span>
+                        {!isMine && (
+                          <button
+                            type="button"
+                            onClick={selectThisMessage}
+                            className={`inline-flex items-center gap-0.5 px-gutter-xs py-0.5 rounded-full font-label text-[11px] leading-[16px] font-medium transition-colors cursor-pointer ${
+                              isBeingReplied
+                                ? 'bg-light-primary text-light-on-primary'
+                                : 'text-light-primary hover:bg-warm-cream'
+                            }`}
+                          >
+                            <Icon name="reply" className="text-[14px]" />
+                            <span>{isBeingReplied ? '回覆中' : '回覆'}</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })
@@ -278,17 +405,55 @@ export const AnonymousChatScreen: React.FC = () => {
       </div>
 
       {/* Fixed Message Composer Bar */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[402px] bg-light-surface/95 backdrop-blur-sm border-t border-light-outline-variant/50 px-page-margin py-gutter-md z-40 sm:rounded-b-[28px]">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[402px] bg-light-surface/95 backdrop-blur-sm border-t border-light-outline-variant/50 px-page-margin py-gutter-md z-40 sm:rounded-b-[28px] flex flex-col gap-gutter-xs">
+        {replyTarget && !groupLocked && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-xl bg-warm-cream/85 border border-light-outline-variant/60"
+          >
+            <div className="flex items-start gap-gutter-xs min-w-0">
+              <Icon
+                name="reply"
+                className="text-light-primary text-[16px] shrink-0 mt-0.5"
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-[11px] leading-[15px] font-semibold text-light-primary truncate">
+                  正在回覆 {replyTarget.senderLabel}
+                </span>
+                <span className="font-body text-[12px] leading-[16px] text-light-on-surface-variant truncate">
+                  {replyTarget.text}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReplyTarget(null)}
+              aria-label="取消回覆"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant hover:bg-soft-beige hover:text-light-on-surface cursor-pointer shrink-0"
+            >
+              <Icon name="close" className="text-[16px]" />
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSend} className="flex items-center gap-gutter-sm">
           <input
+            ref={inputRef}
             type="text"
             value={input}
             disabled={groupLocked}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && replyTarget) {
+                setReplyTarget(null);
+              }
+            }}
             aria-label="輸入匿名訊息"
             placeholder={
               groupLocked
                 ? '請先完成媒合調查以解鎖同組對話...'
+                : replyTarget
+                ? `回覆「${replyTarget.senderLabel}」...`
                 : isTeacherUser
                 ? '以「林教授」回覆匿名協調訊息...'
                 : effectiveChannel === 'teacher'

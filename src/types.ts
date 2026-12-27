@@ -122,6 +122,12 @@ export interface SelPreference {
   submitted: boolean;
 }
 
+export interface ChatMessageReply {
+  id: string;
+  senderLabel: string;
+  text: string;
+}
+
 export interface ChatMessage {
   id: string;
   senderRole: 'teacher' | 'student' | 'peer';
@@ -133,6 +139,7 @@ export interface ChatMessage {
   text: string;
   timeLabel: string;
   tone?: 'primary' | 'calm';
+  replyTo?: ChatMessageReply;
 }
 
 export interface StudentAccountProfile {
