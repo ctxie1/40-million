@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Palette */
+  --color-warm-cream: #EFE4D6;
+  --color-soft-beige: #E2CBB2;
+  --color-milk-tea: #C9AC90;
+  --color-nude-pink: #E8C6AE;
+  --color-warm-gray: #B9AEA4;
+  --color-calm-green: #4D6B53;
+  --color-on-calm-green: #FFFFFF;
+  --color-caution-amber: #945D20;
+  --color-on-caution-amber: #FFFFFF;
+
+  --color-light-primary: #604532;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #7A5C48;
+  --color-light-on-primary-container: #FFD7BE;
+  --color-light-secondary: #715A43;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FADABC;
+  --color-light-on-secondary-container: #765E46;
+  --color-light-tertiary: #57483A;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #705F51;
+  --color-light-on-tertiary-container: #F1DBC9;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FFF8F4;
+  --color-light-on-background: #201B14;
+  --color-light-surface: #FFF8F4;
+  --color-light-surface-dim: #E4D8CD;
+  --color-light-surface-bright: #FFF8F4;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FEF1E6;
+  --color-light-surface-container: #F8ECE1;
+  --color-light-surface-container-high: #F3E6DB;
+  --color-light-surface-container-highest: #EDE0D6;
+  --color-light-on-surface: #201B14;
+  --color-light-surface-variant: #F0DFD6;
+  --color-light-on-surface-variant: #4F453E;
+  --color-light-outline: #81756D;
+  --color-light-outline-variant: #D3C3BB;
+  --color-light-inverse-surface: #362F28;
+  --color-light-inverse-on-surface: #FBEFE4;
+  --color-light-inverse-primary: #E5BFA6;
+
+  /* Border radii */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 28px;
+  --spacing-page-margin: 20px;
+
+  /* Typography */
+  --font-display: "Noto Sans TC", sans-serif;
+  --font-headline: "Noto Sans TC", sans-serif;
+  --font-title: "Noto Sans TC", sans-serif;
+  --font-body: "Noto Sans TC", sans-serif;
+  --font-label: "Noto Sans TC", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.2px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.1px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-lg: 24px;
+  --text-mono-lg--line-height: 30px;
+  --text-mono-lg--letter-spacing: -0.2px;
+  --text-mono-lg--font-weight: 600;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Transitions */
+  --transition-duration-state-change: 150ms;
+  --transition-duration-surface-enter: 280ms;
+  --transition-duration-surface-exit: 180ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* Smooth range input styling matching the cream palette */
+input[type="range"].cocalm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 9999px;
+  background: #E2CBB2;
+  outline: none;
+}
+
+input[type="range"].cocalm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #604532;
+  border: 3px solid #FFF8F4;
+  box-shadow: 0 1px 4px rgba(32, 27, 20, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].cocalm-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #604532;
+  border: 3px solid #FFF8F4;
+  box-shadow: 0 1px 4px rgba(32, 27, 20, 0.25);
+  cursor: pointer;
+}
+
+/* Desktop framing backdrop so mobile-first screens look warm and intentional on wide viewports */
+body {
+  background-color: #F4EAE0;
+  margin: 0;
+}
+
+@media (max-width: 639px) {
+  body {
+    background-color: #FFF8F4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

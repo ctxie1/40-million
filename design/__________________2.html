@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教師端課堂發布與時程設定 — 輕合 CoCalm</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6ac420fadf116b82===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-cream': '#EFE4D6',
+        'soft-beige': '#E2CBB2',
+        'milk-tea': '#C9AC90',
+        'nude-pink': '#E8C6AE',
+        'warm-gray': '#B9AEA4',
+        'calm-green': '#4D6B53',
+        'on-calm-green': '#FFFFFF',
+        'caution-amber': '#945D20',
+        'on-caution-amber': '#FFFFFF',
+        'light-primary': '#604532',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7A5C48',
+        'light-on-primary-container': '#FFD7BE',
+        'light-secondary': '#715A43',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FADABC',
+        'light-on-secondary-container': '#765E46',
+        'light-tertiary': '#57483A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#705F51',
+        'light-on-tertiary-container': '#F1DBC9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F4',
+        'light-on-background': '#201B14',
+        'light-surface': '#FFF8F4',
+        'light-surface-dim': '#E4D8CD',
+        'light-surface-bright': '#FFF8F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEF1E6',
+        'light-surface-container': '#F8ECE1',
+        'light-surface-container-high': '#F3E6DB',
+        'light-surface-container-highest': '#EDE0D6',
+        'light-on-surface': '#201B14',
+        'light-surface-variant': '#F0DFD6',
+        'light-on-surface-variant': '#4F453E',
+        'light-outline': '#81756D',
+        'light-outline-variant': '#D3C3BB',
+        'light-inverse-surface': '#362F28',
+        'light-inverse-on-surface': '#FBEFE4',
+        'light-inverse-primary': '#E5BFA6',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#E5BFA6',
+        'dark-on-primary': '#432B1A',
+        'dark-primary-container': '#7A5C48',
+        'dark-on-primary-container': '#FFD7BE',
+        'dark-secondary': '#DFC1A4',
+        'dark-on-secondary': '#3F2D18',
+        'dark-secondary-container': '#5A452F',
+        'dark-on-secondary-container': '#D1B397',
+        'dark-tertiary': '#D8C3B2',
+        'dark-on-tertiary': '#3B2E22',
+        'dark-tertiary-container': '#705F51',
+        'dark-on-tertiary-container': '#F1DBC9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#18120C',
+        'dark-on-background': '#EDE0D6',
+        'dark-surface': '#18120C',
+        'dark-surface-dim': '#18120C',
+        'dark-surface-bright': '#3F3831',
+        'dark-surface-container-lowest': '#120D08',
+        'dark-surface-container-low': '#201B14',
+        'dark-surface-container': '#251F18',
+        'dark-surface-container-high': '#2F2922',
+        'dark-surface-container-highest': '#3A342C',
+        'dark-on-surface': '#EDE0D6',
+        'dark-surface-variant': '#4F453E',
+        'dark-on-surface-variant': '#D3C3BB',
+        'dark-outline': '#9C8E86',
+        'dark-outline-variant': '#4F453E',
+        'dark-inverse-surface': '#EDE0D6',
+        'dark-inverse-on-surface': '#362F28',
+        'dark-inverse-primary': '#765844',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans TC"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between pb-12">
+    <!-- Teacher Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <a href="../role-login/RoleLogin.html" class="flex items-center gap-gutter-sm hover:opacity-80">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-warm-cream text-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">輕合 CoCalm · 切換身分</span>
+        </a>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">課堂發布與時程</h1>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant border border-light-outline-variant/60 shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">社會心理學 · 64 人</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-section">
+      <!-- Teacher View Switcher Tabs -->
+      <!-- COMPONENT: tabs-horizontal -->
+      <nav aria-label="教師端檢視模式" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="grid grid-cols-3 p-gutter-xs rounded-full bg-light-surface-container-high border border-light-outline-variant/40">
+        <a href="../teacher-dashboard/TeacherDashboard.html" class="inline-flex items-center justify-center min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md transition-colors duration-state-change hover:text-light-on-surface">
+          <span data-design-text-token="label-md">SEL 報告</span>
+        </a>
+        <a href="../teacher-groups/TeacherGroups.html" class="inline-flex items-center justify-center min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md transition-colors duration-state-change hover:text-light-on-surface">
+          <span data-design-text-token="label-md">分組名單</span>
+        </a>
+        <a href="../teacher-publish/TeacherPublish.html" aria-current="page" class="inline-flex items-center justify-center min-h-11 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">課堂發布</span>
+        </a>
+      </nav>
+
+      <!-- SECTION A: Ongoing Assignment & Midterm/Final Schedule (Independent Publish) -->
+      <section aria-label="作業與期中期末時間設定" class="w-full p-gutter-xl rounded-xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">隨時可獨立發布 · 同步日曆</span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">作業與期中／期末時間</h2>
+          </div>
+          <span class="material-symbols-outlined text-light-primary text-[22px] shrink-0" aria-hidden="true">calendar_month</span>
+        </header>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          可隨時新增或調整重要時程，發布後會直接標示於學生端共時日曆的日期下方，不影響已成立的分組規範。
+        </p>
+
+        <!-- Schedule Publish Confirmation -->
+        <div id="schedule-publish-success" class="hidden p-gutter-md rounded-lg bg-warm-cream border border-calm-green/40 flex items-center gap-gutter-sm" role="status">
+          <span class="material-symbols-outlined text-calm-green text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">已即時發布時程並標示於學生共時日曆！</span>
+        </div>
+
+        <!-- Milestone List -->
+        <div id="milestone-list" class="flex flex-col gap-gutter-xs">
+          <div class="milestone-item p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded bg-soft-beige text-light-primary font-label text-label-sm shrink-0">期中</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">12/05 · 期中進度核對</span>
+            </div>
+            <button type="button" aria-label="移除 12/05 期中進度核對" class="remove-milestone-btn inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:bg-warm-cream shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="milestone-item p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded bg-warm-cream text-light-primary font-label text-label-sm shrink-0">作業</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">12/08 · 口頭報告演練</span>
+            </div>
+            <button type="button" aria-label="移除 12/08 口頭報告演練" class="remove-milestone-btn inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:bg-warm-cream shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="milestone-item p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-gutter-sm py-0.5 rounded bg-nude-pink/60 text-light-primary font-label text-label-sm shrink-0">期末</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">12/15 · 期末簡報繳交</span>
+            </div>
+            <button type="button" aria-label="移除 12/15 期末簡報繳交" class="remove-milestone-btn inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:bg-warm-cream shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Add Milestone -->
+        <form id="add-milestone-form" class="flex flex-col gap-gutter-xs pt-gutter-xs">
+          <div class="grid grid-cols-2 gap-gutter-xs">
+            <input id="milestone-date" type="date" value="2026-12-22" aria-label="選擇時程日期" class="min-h-11 px-gutter-md py-gutter-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+            <select id="milestone-type" aria-label="選擇時程類型" class="min-h-11 px-gutter-md py-gutter-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="作業">作業</option>
+              <option value="期中">期中</option>
+              <option value="期末" selected>期末</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <input id="milestone-title" type="text" aria-label="輸入時程名稱" placeholder="輸入項目（如：組間互評）" class="flex-1 min-h-11 px-gutter-md py-gutter-xs rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant/70 font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+            <button type="submit" class="inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-xs rounded-lg bg-warm-cream text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-soft-beige shrink-0">
+              <span data-design-text-token="label-md">加入</span>
+            </button>
+          </div>
+        </form>
+
+        <button id="publish-schedule-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-xl py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container active:scale-[0.98]">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+          <span id="publish-schedule-label" data-design-text-token="label-lg">立即發布時程至學生日曆</span>
+        </button>
+      </section>
+
+      <!-- SECTION B: Grouping Rules & Parameters (Independent Publish) -->
+      <section aria-label="分組規範與條件設定" class="w-full p-gutter-xl rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 flex flex-col gap-gutter-lg">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">分組基礎規範 · 與時程分開發布</span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">分組規範與條件設定</h2>
+          </div>
+          <span class="material-symbols-outlined text-light-primary text-[22px] shrink-0" aria-hidden="true">diversity_3</span>
+        </header>
+
+        <!-- Rules Publish Confirmation -->
+        <div id="rules-publish-success" class="hidden p-gutter-md rounded-lg bg-warm-cream border border-calm-green/40 flex items-center gap-gutter-sm" role="status">
+          <span class="material-symbols-outlined text-calm-green text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">分組規範已同步更新於學生首頁與匿名媒合頁！</span>
+        </div>
+
+        <!-- Class Content -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="class-topic-input" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">1. 課堂內容與單元</label>
+          <input id="class-topic-input" type="text" value="第 8 週 · 人際互動與群體決策" class="w-full min-h-[48px] px-gutter-lg py-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">
+        </div>
+
+        <!-- Group Size -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">2. 每組人數設定</span>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" data-size="3 人一組" aria-pressed="false" class="size-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream">
+              <span data-design-text-token="label-md">3 人一組</span>
+            </button>
+            <button type="button" data-size="4 人一組" aria-pressed="true" class="size-btn min-h-11 rounded-lg bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md">
+              <span data-design-text-token="label-md">4 人一組</span>
+            </button>
+            <button type="button" data-size="5 人一組" aria-pressed="false" class="size-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream">
+              <span data-design-text-token="label-md">5 人一組</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Themes -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">3. 開放報告主題</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">點選啟用 / 停用</span>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm">
+            <button type="button" aria-pressed="true" class="theme-chip inline-flex items-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              <span data-design-text-token="label-md">數位媒體與社群焦慮</span>
+            </button>
+            <button type="button" aria-pressed="false" class="theme-chip inline-flex items-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-warm-cream">
+              <span data-design-text-token="label-md">Z 世代的群體從眾心理</span>
+            </button>
+            <button type="button" aria-pressed="false" class="theme-chip inline-flex items-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-warm-cream">
+              <span data-design-text-token="label-md">AI 協作與學習自主性</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Workload Cap -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">4. 單人承攬上限</span>
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" data-cap="35%" aria-pressed="false" class="cap-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream">
+              <span data-design-text-token="label-md">上限 35%</span>
+            </button>
+            <button type="button" data-cap="40%" aria-pressed="true" class="cap-btn min-h-11 rounded-lg bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md">
+              <span data-design-text-token="label-md">上限 40%</span>
+            </button>
+            <button type="button" data-cap="50%" aria-pressed="false" class="cap-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream">
+              <span data-design-text-token="label-md">上限 50%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grouping Rules -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="group-rules-input" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">5. 分組與合作規範</label>
+          <textarea id="group-rules-input" rows="3" class="w-full p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:outline-none focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary">採 SEL 匿名背景配對；單一組員承攬上限 40%；開放 48 小時過渡緩衝池。</textarea>
+        </div>
+
+        <!-- Live Student Preview Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full p-gutter-lg rounded-xl bg-warm-cream/60 border border-light-outline-variant/50 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">學生端分組規範預覽</span>
+          <p id="preview-summary" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface text-balance">4 人一組 · 承攬上限 40% · 48h 緩衝開放</p>
+          <p id="preview-rules" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            採 SEL 匿名背景配對；單一組員承攬上限 40%；開放 48 小時過渡緩衝池。
+          </p>
+        </article>
+
+        <button id="publish-rules-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-xl py-gutter-sm rounded-full bg-warm-cream text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-soft-beige active:scale-[0.98]">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          <span id="publish-rules-label" data-design-text-token="label-lg">發布分組規範至學生端</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- Section A: Schedule Milestones ---
+    const milestoneList = document.getElementById('milestone-list');
+    function bindRemoveBtn(btn) {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.milestone-item');
+        if (item) item.remove();
+      });
+    }
+    document.querySelectorAll('.remove-milestone-btn').forEach(bindRemoveBtn);
+
+    document.getElementById('add-milestone-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById('milestone-date').value;
+      const typeVal = document.getElementById('milestone-type').value;
+      const titleInput = document.getElementById('milestone-title');
+      const titleVal = titleInput.value.trim();
+      if (!titleVal) return;
+
+      const parts = dateVal.split('-');
+      const shortDate = parts.length === 3 ? parts[1] + '/' + parts[2] : '12/22';
+
+      const row = document.createElement('div');
+      row.className = 'milestone-item p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex items-center justify-between gap-gutter-sm';
+      row.innerHTML =
+        '<div class="flex items-center gap-gutter-sm">' +
+          '<span class="px-gutter-sm py-0.5 rounded bg-soft-beige text-light-primary font-label text-label-sm shrink-0"></span>' +
+          '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface"></span>' +
+        '</div>' +
+        '<button type="button" aria-label="移除時程" class="remove-milestone-btn inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface-variant hover:bg-warm-cream shrink-0">' +
+          '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>' +
+        '</button>';
+      row.querySelector('span:first-child').textContent = typeVal;
+      row.querySelector('span[data-design-text-token="body-md"]').textContent = shortDate + ' · ' + titleVal;
+      bindRemoveBtn(row.querySelector('.remove-milestone-btn'));
+      milestoneList.appendChild(row);
+      titleInput.value = '';
+    });
+
+    document.getElementById('publish-schedule-btn').addEventListener('click', () => {
+      document.getElementById('schedule-publish-success').classList.remove('hidden');
+      document.getElementById('publish-schedule-label').textContent = '已發布時程（再次更新）';
+    });
+
+    // --- Section B: Grouping Rules ---
+    let currentSize = '4 人一組';
+    let currentCap = '40%';
+    const previewSummary = document.getElementById('preview-summary');
+    const previewRules = document.getElementById('preview-rules');
+    const rulesInput = document.getElementById('group-rules-input');
+
+    function updatePreview() {
+      previewSummary.textContent = currentSize + ' · 承攬上限 ' + currentCap + ' · 48h 緩衝開放';
+      previewRules.textContent = rulesInput.value;
+    }
+
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSize = btn.getAttribute('data-size');
+        document.querySelectorAll('.size-btn').forEach(b => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'size-btn min-h-11 rounded-lg bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md'
+            : 'size-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream';
+        });
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('.cap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCap = btn.getAttribute('data-cap');
+        document.querySelectorAll('.cap-btn').forEach(b => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'cap-btn min-h-11 rounded-lg bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md'
+            : 'cap-btn min-h-11 rounded-lg bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-warm-cream';
+        });
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('.theme-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const pressed = chip.getAttribute('aria-pressed') === 'true';
+        const label = chip.querySelector('span[data-design-text-token="label-md"]').textContent;
+        chip.setAttribute('aria-pressed', String(!pressed));
+        if (!pressed) {
+          chip.className = 'theme-chip inline-flex items-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+          chip.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span><span data-design-text-token="label-md">' + label + '</span>';
+        } else {
+          chip.className = 'theme-chip inline-flex items-center gap-gutter-xs min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:bg-warm-cream';
+          chip.innerHTML = '<span data-design-text-token="label-md">' + label + '</span>';
+        }
+      });
+    });
+
+    rulesInput.addEventListener('input', updatePreview);
+
+    document.getElementById('publish-rules-btn').addEventListener('click', () => {
+      document.getElementById('rules-publish-success').classList.remove('hidden');
+      document.getElementById('publish-rules-label').textContent = '已發布規範（再次更新）';
+    });
+  </script>
+
+
+</body></html>

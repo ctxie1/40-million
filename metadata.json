@@ -1,0 +1,6 @@
+{
+  "name": "輕合 CoCalm",
+  "description": "無痛分組，安心合作 — 大學生低焦慮匿名分組媒合、微觀焦慮 Check-in 與師長 SEL 班級經營平台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
